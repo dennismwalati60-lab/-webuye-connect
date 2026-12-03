@@ -377,11 +377,13 @@ async function registerUser() {
 
   const { data, error } = await sbClient.auth.signUp({
     email,
-    password,
     options: {
-      data: {
-        full_name: name,
-        phone: phone
+  emailRedirectTo: "https://dennismwalati60-lab.github.io/-webuye-connect/",
+  data: {
+    full_name: name,
+    phone: phone
+  }
+    }
       }
     }
   });
