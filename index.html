@@ -116,7 +116,6 @@ let loading = false;
 
 // Load Supabase library
 async function startApp() {
-  alert("JAVASCRIPT IS RUNNING");
   try {
     if (!window.supabase) {
       await new Promise((resolve, reject) => {
@@ -128,6 +127,66 @@ async function startApp() {
       });
     }
 
+    sbClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    createAccountPanel();
+
+    sbClient.auth.onAuthStateChange((event, session) => {
+      currentUser = session?.user || null;
+      updateAccountPanel();
+
+      if (event === "PASSWORD_RECOVERY") {
+        setTimeout(async () => {
+          const newPassword = prompt(
+            "Enter your new password (at least 8 characters):"
+          );
+
+          if (!newPassword || newPassword.length < 8) {
+            alert("Password must contain at least 8 characters.");
+            return;
+          }
+
+          const { error } = await sbClient.auth.updateUser({
+            password: newPassword
+          });
+
+          if (error) {
+            alert("Password update failed: " + error.message);
+          } else {
+            alert("Password updated successfully!");
+            window.history.replaceState(
+              null,
+              "",
+              window.location.pathname
+            );
+          }
+        }, 0);
+      }
+
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        setTimeout(loadListings, 0);
+      }
+    });
+
+    const { data, error } = await sbClient.auth.getSession();
+
+    if (error) {
+      throw error;
+    }
+
+    currentUser = data.session?.user || null;
+
+    updateAccountPanel();
+    await loadListings();
+
+  } catch (error) {
+    console.error(error);
+    alert("WEBUYE ERROR: " + error.message);
+  }
+  }
     sbClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
