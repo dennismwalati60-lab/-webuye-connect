@@ -464,7 +464,7 @@ function money(n) {
 
 // Load online products
 async function loadListings() {
-  if (!sbClient || loading)
+  if (!sbClient || loading) return;
 
   loading = true;
 
